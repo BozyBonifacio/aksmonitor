@@ -1,0 +1,52 @@
+# Azure DevOps pipeline: package the source and deploy to App Service.
+# App Service builds (npm install) on the server because SCM_DO_BUILD_DURING_DEPLOYMENT=true.
+trigger:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  azureServiceConnection: 'your-service-connection'   # ARM service connection with access to the web app
+  webAppName: 'your-aksmonitor-app'
+
+stages:
+  - stage: Build
+    jobs:
+      - job: Package
+        steps:
+          - task: NodeTool@0
+            inputs: { versionSpec: '22.x' }
+          - script: |
+              npm install
+              npm test
+              rm -rf node_modules
+            displayName: Install, test, then drop node_modules (App Service rebuilds them)
+          - task: ArchiveFiles@2
+            displayName: Zip source (no node_modules)
+            inputs:
+              rootFolderOrFile: '$(Build.SourcesDirectory)'
+              includeRootFolder: false
+              archiveType: zip
+              archiveFile: '$(Build.ArtifactStagingDirectory)/aksmonitor.zip'
+              replaceExistingArchive: true
+              verbose: false
+          - publish: '$(Build.ArtifactStagingDirectory)/aksmonitor.zip'
+            artifact: drop
+
+  - stage: Deploy
+    dependsOn: Build
+    jobs:
+      - deployment: Web
+        environment: aksmonitor
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  inputs:
+                    azureSubscription: '$(azureServiceConnection)'
+                    appType: webAppLinux
+                    appName: '$(webAppName)'
+                    package: '$(Pipeline.Workspace)/drop/aksmonitor.zip'

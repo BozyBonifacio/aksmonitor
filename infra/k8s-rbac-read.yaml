@@ -1,0 +1,43 @@
+# Read-only access for aksmonitor users. Replace GROUP_OBJECT_ID with the Entra object ID of the
+# viewer group (aksmonitor calls the cluster as the signed-in user). Add a subject per group.
+# Secrets are deliberately NOT included: the Secrets page will show a permission error, which is the point.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aksmonitor-read
+rules:
+  - apiGroups: [""]
+    resources: [nodes, namespaces, pods, pods/log, events, services, configmaps, persistentvolumes, persistentvolumeclaims]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets, replicasets]
+    verbs: [get, list]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [get, list]
+  - apiGroups: [metrics.k8s.io]
+    resources: [nodes, pods]
+    verbs: [get, list]
+  # GitOps pages. Harmless if Flux or Argo CD is not installed.
+  - apiGroups: [kustomize.toolkit.fluxcd.io, helm.toolkit.fluxcd.io, source.toolkit.fluxcd.io]
+    resources: [kustomizations, helmreleases, gitrepositories, helmrepositories]
+    verbs: [get, list]
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: aksmonitor-read
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: aksmonitor-read
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: GROUP_OBJECT_ID

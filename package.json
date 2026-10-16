@@ -1,0 +1,20 @@
+{
+  "name": "aksmonitor",
+  "version": "1.0.0",
+  "description": "aksmonitor: governed, browser-based AKS console for Azure App Service: cluster visibility, logs, audited actions, and optional AI diagnosis.",
+  "main": "server.js",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "local": "node --env-file=.env --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@azure/identity": "^4.5.0",
+    "express": "^4.21.2",
+    "yaml": "^2.6.1"
+  }
+}

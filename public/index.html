@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aksmonitor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a66c2'/%3E%3Cpath d='M16 6l8.7 5v10L16 26l-8.7-5V11z' fill='none' stroke='white' stroke-width='2.2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand"><span class="mark" aria-hidden="true"></span><span>aksmonitor</span></div>
+      <div class="cluster-pick">
+        <label for="cluster">Cluster</label>
+        <div class="pick-row"><select id="cluster" aria-label="Cluster"></select><button id="pinCluster" type="button" class="star" aria-label="Pin this cluster" title="Pin this cluster">☆</button></div>
+        <div id="clusterMeta" class="cluster-meta"></div>
+      </div>
+      <button id="qsOpen" type="button" class="qs-open">Go to… <kbd>Ctrl K</kbd></button>
+      <div id="pins" class="pins"></div>
+      <nav id="nav" aria-label="Resources"></nav>
+      <div class="who" id="who"></div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <h1 id="title">Overview</h1>
+        <div class="tools">
+          <select id="ns" aria-label="Namespace"></select>
+          <input id="filter" type="search" placeholder="Filter rows" aria-label="Filter rows">
+          <label class="auto"><input type="checkbox" id="auto"> Auto-refresh</label>
+          <button id="refresh" type="button">Refresh</button>
+        </div>
+      </header>
+      <div id="banner"></div>
+      <section id="view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div id="scrim" class="scrim" hidden></div>
+  <aside id="drawer" class="drawer" hidden aria-label="Resource details">
+    <header class="drawer-head">
+      <div>
+        <div id="dKind" class="dim small"></div>
+        <h2 id="dName"></h2>
+      </div>
+      <div class="toolbar"><button id="dPin" type="button" aria-pressed="false">☆ Pin</button><button id="dClose" type="button" aria-label="Close details">Close</button></div>
+    </header>
+    <div id="dTabs" class="tabs" role="tablist"></div>
+    <div id="dBody" class="drawer-body"></div>
+  </aside>
+
+  <div id="qs" class="qs" hidden>
+    <div class="qs-box" role="dialog" aria-label="Go to">
+      <input id="qsInput" type="search" placeholder="Jump to a view, cluster, pinned item or row…" aria-label="Search" autocomplete="off">
+      <ul id="qsList" role="listbox"></ul>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

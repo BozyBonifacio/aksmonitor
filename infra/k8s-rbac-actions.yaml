@@ -1,0 +1,36 @@
+# Optional. Only apply this if you set READ_ONLY=false. It grants exactly the three actions the
+# console can perform: rolling restart, scale, delete pod, Flux reconcile and Argo CD refresh/sync
+# (both are annotation/operation patches). Bind it to the operator group only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: aksmonitor-actions
+rules:
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets]
+    verbs: [patch]
+  - apiGroups: [apps]
+    resources: [deployments/scale, statefulsets/scale]
+    verbs: [patch]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [delete]
+  - apiGroups: [kustomize.toolkit.fluxcd.io, helm.toolkit.fluxcd.io, source.toolkit.fluxcd.io]
+    resources: [kustomizations, helmreleases, gitrepositories, helmrepositories]
+    verbs: [patch]
+  - apiGroups: [argoproj.io]
+    resources: [applications]
+    verbs: [patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: aksmonitor-actions
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: aksmonitor-actions
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: GROUP_OBJECT_ID
