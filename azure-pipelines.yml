@@ -21,8 +21,8 @@ stages:
           - script: |
               npm install
               npm test
-              rm -rf node_modules
-            displayName: Install, test, then drop node_modules (App Service rebuilds them)
+              rm -rf node_modules mock
+            displayName: Install, test, then drop node_modules (App Service rebuilds them) and the local-only mock
           - task: ArchiveFiles@2
             displayName: Zip source (no node_modules)
             inputs:

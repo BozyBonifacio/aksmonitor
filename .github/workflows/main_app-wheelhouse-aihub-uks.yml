@@ -89,9 +89,9 @@ jobs:
         run: |
           set -euo pipefail
           zip -qr "$RUNNER_TEMP/deployment.zip" . \
-            -x '.git/*' '.github/*' 'node_modules/*' '.env' '*.zip' '.azure/*'
+            -x '.git/*' '.github/*' 'node_modules/*' '.env' '*.zip' '.azure/*' 'mock/*'
           unzip -Z1 "$RUNNER_TEMP/deployment.zip" > "$RUNNER_TEMP/package-files.txt"
-          for required in package.json server.js src/config.js public/index.html; do
+          for required in package.json server.js src/app.js src/config.js public/index.html; do
             if ! grep -qx "$required" "$RUNNER_TEMP/package-files.txt"; then
               echo "::error::Deployment package is missing $required."
               exit 1

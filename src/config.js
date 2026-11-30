@@ -65,4 +65,7 @@ module.exports = {
   maxReplicas: num(process.env.MAX_REPLICAS, 50),
 
   ai,
+
+  // True only when mock/run.js serves the console with fictional data. Never read from the environment.
+  mock: false,
 };

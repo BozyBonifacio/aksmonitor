@@ -6,6 +6,23 @@ aksmonitor is a browser-based console for Azure Kubernetes Service that runs on 
 
 No build step, no database, three runtime dependencies (`express`, `@azure/identity`, `yaml`).
 
+## Try it with mock data
+
+No Azure subscription, cluster or sign-in is needed. Node.js 20+:
+
+    npm install
+    npm run mock
+
+Open http://127.0.0.1:8765. The console runs against three fictional clusters:
+
+* **aks-demo-dev** (Flux): a deployment crash-looping after a database password rotation, a rollout stuck on an image tag that was never pushed, a pod too large to schedule, a node that stopped reporting, a container that keeps being OOM-killed, a failing CronJob, and Flux objects that fail.
+* **aks-demo-stg** (Argo CD, private): mostly healthy, with one app out of sync and one degraded. Its Kubernetes RBAC refuses Secrets and pod deletes, so you can see how the console reports a refusal.
+* **aks-demo-sandbox**: stopped, so its API server does not answer.
+
+Only the edges are fake: the Kubernetes API server, cluster discovery, Resource Graph (Defender findings) and the AI model. Everything else runs the production code: resource tables, overview, redaction, logs, image digest matching and the audit log. Actions work and change the in-memory clusters over the next few seconds: pods start, crash and terminate, and an Argo CD sync rolls out the new image. Everything resets when you stop the server. `--port` changes the port.
+
+You are `dev@localhost`, an operator with actions on. The mock respects `DEV_ROLE`, `READ_ONLY`, `NAMESPACE_ALLOWLIST`, `LOGS_ENABLED` and `MAX_REPLICAS` from your environment, so you can preview governance settings, for example `$env:DEV_ROLE='viewer'; npm run mock` in PowerShell. It blocks every outbound request, so it never contacts Azure, a cluster or an AI provider, even with credentials loaded. The `mock/` folder is not part of the deployment package.
+
 ## What you get
 
 | Area | What it does |
@@ -109,7 +126,7 @@ That role can read workloads, logs, events and metrics, and **cannot read Secret
 ### 5. Deploy the code
 
 ```bash
-zip -r aksmonitor.zip . -x "node_modules/*" ".git/*"
+zip -r aksmonitor.zip . -x "node_modules/*" ".git/*" "mock/*"
 az webapp deploy -g rg-aksmonitor -n $APP_NAME --src-path aksmonitor.zip --type zip
 ```
 

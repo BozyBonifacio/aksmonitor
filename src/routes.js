@@ -29,6 +29,7 @@ router.get('/me', (req, res) => {
     canSeeAudit: req.user.role === 'operator',
     features: { ai: cfg.ai.provider, logs: cfg.logsEnabled },
     namespaceAllowlist: cfg.namespaceAllowlist,
+    mock: cfg.mock,
   });
 });
 

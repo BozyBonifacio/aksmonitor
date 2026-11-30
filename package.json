@@ -10,6 +10,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "local": "node --env-file=.env --watch server.js",
+    "mock": "node mock/run.js",
     "test": "node --test"
   },
   "dependencies": {

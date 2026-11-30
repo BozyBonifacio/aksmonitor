@@ -88,7 +88,8 @@ function renderClusterMeta() {
   const warn = [];
   if (c && c.source === 'arm' && !c.aadEnabled) warn.push('This cluster is not Microsoft Entra ID integrated. The console signs in to clusters with an Entra token, so requests will be rejected until AAD integration is enabled.');
   if (c && c.powerState && c.powerState !== 'Running') warn.push(`The cluster is ${c.powerState}. Start it to see resources.`);
-  $('#banner').innerHTML = warn.map((w) => `<div class="notice warn">${esc(w)}</div>`).join('');
+  const mock = state.me.mock ? '<div class="notice"><b>Mock data</b> · Every cluster, workload, log line and vulnerability here is fictional. Nothing connects to Azure, a cluster or an AI provider. Actions change an in-memory copy that resets when you stop the mock server.</div>' : '';
+  $('#banner').innerHTML = mock + warn.map((w) => `<div class="notice warn">${esc(w)}</div>`).join('');
 }
 
 async function loadNamespaces() {
@@ -350,7 +351,7 @@ function md(text) {
 }
 
 function renderAi() {
-  const prov = state.me.features.ai === 'azure-openai' ? 'Azure OpenAI' : 'Anthropic';
+  const prov = state.me.mock ? 'a fake model inside the mock server' : state.me.features.ai === 'azure-openai' ? 'Azure OpenAI' : 'Anthropic';
   $('#dBody').innerHTML = `<div class="notice">The assistant is read-only. This console collects the resource status, recent events and recent logs, removes credentials it can recognise, and sends them to ${esc(prov)}. It cannot run commands or change anything. Each request is recorded in the audit log.</div>
     <div class="toolbar"><button id="aiGo" class="primary" type="button">Diagnose this ${esc(state.drawer.kind.replace(/s$/, ''))}</button></div><div id="aiOut" class="ai"></div>`;
   $('#aiGo').onclick = async () => {
